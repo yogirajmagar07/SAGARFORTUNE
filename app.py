@@ -1405,8 +1405,14 @@ def fetch_engine_consumption(engine_type, start, end, interval="hour"):
         else:
             return raw_ts
 
-    # Query all rows for device
-    query = f"PartitionKey eq '{deviceid}'"
+    # Query only rows within the requested time window
+    azure_from = start_dt.strftime("%Y-%m-%d %H:%M:%S")
+    azure_to = end_dt.strftime("%Y-%m-%d %H:%M:%S")
+    query = (
+        f"PartitionKey eq '{deviceid}' "
+        f"and TimestampIST ge '{azure_from}' "
+        f"and TimestampIST le '{azure_to}'"
+    )
     entities = list(table_client.query_entities(query))
 
     # Filter selected time range
@@ -5290,7 +5296,6 @@ if __name__ == "__main__":
 # if __name__ == "__main__":
 #     port = int(os.environ.get("PORT", 5000))
 #     app.run(host="0.0.0.0", port=port)
-
 
 
 
